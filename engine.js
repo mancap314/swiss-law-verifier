@@ -322,6 +322,8 @@
         if (d > maxDaysInMonth(y, mo) && d <= 31) {
           add({
             code: 'impossible_date',
+            tKey: 'impossible_date_num',
+            params: { raw: m[0], L, mo, y, maxD: maxDaysInMonth(y, mo) },
             severity: 'high',
             title: `Calendar-impossible date: "${m[0]}" (${L})`,
             location: L,
@@ -340,6 +342,8 @@
         if (d > maxD && d <= 31) {
           add({
             code: 'impossible_date',
+            tKey: 'impossible_date_named',
+            params: { raw: m[0], L, monthName: m[2], y: y || '', maxD },
             severity: 'high',
             title: `Calendar-impossible date: "${m[0]}" (${L})`,
             location: L,
@@ -359,6 +363,8 @@
         seenRep.add(w);
         add({
           code: 'repeated_word',
+          tKey: 'repeated_word',
+          params: { word: m[1], L },
           severity: 'medium',
           title: `Repeated consecutive word: "${m[1]} ${m[1]}" (${L})`,
           location: L,
@@ -380,6 +386,8 @@
           const info = repealedMap[sr];
           add({
             code: 'repealed_sr',
+            tKey: 'repealed_sr',
+            params: { sr, L, d: info.d || '', t: info.t || '' },
             severity: 'high',
             title: `Reference to repealed federal act SR ${sr} (${L})`,
             location: L,
@@ -401,6 +409,8 @@
           if (/aufgehoben|abrog|bisherig|altrechtlich|ancien/i.test(ctx)) continue;
           add({
             code: 'repealed_sr',
+            tKey: 'superseded_sr',
+            params: { sr, iso, L, note: sup.note },
             severity: 'high',
             title: `Outdated enactment date for SR ${sr}: ${iso} (${L})`,
             location: L,
@@ -426,6 +436,8 @@
           if (missing.length > 0 && present.length > 0) {
             add({
               code: 'structural_missing',
+              tKey: 'missing_art',
+              params: { art, present: present.map(x => x.toUpperCase()).join('/'), missing: missing.map(x => x.toUpperCase()).join(', ') },
               severity: 'high',
               title: `Missing ${art} in ${missing.map(x => x.toUpperCase()).join(', ')}`,
               location: art,
@@ -444,6 +456,8 @@
                 if (pMiss.length > 0 && pPres.length > 0) {
                   add({
                     code: 'structural_missing',
+                    tKey: 'missing_para',
+                    params: { para: p, art, present: pPres.map(x => x.toUpperCase()).join('/'), missing: pMiss.map(x => x.toUpperCase()).join(', ') },
                     severity: 'high',
                     title: `Missing paragraph ${p} in ${art} (${pMiss.map(x => x.toUpperCase()).join(', ')})`,
                     location: `${art}, Abs. ${p}`,
@@ -481,6 +495,8 @@
             const summary = withMoney.map(l => `${l.toUpperCase()}: CHF ${moneyByLang[l].join(', ')}`).join(' vs. ');
             add({
               code: 'numeric_monetary_mismatch',
+              tKey: 'monetary_mismatch',
+              params: { summary, loc },
               severity: 'high',
               title: `Monetary mismatch (${summary})`,
               location: loc,
@@ -500,6 +516,8 @@
             const summary = withPct.map(l => `${l.toUpperCase()}: ${pctByLang[l].join('%, ')}%`).join(' vs. ');
             add({
               code: 'numeric_monetary_mismatch',
+              tKey: 'pct_mismatch',
+              params: { summary, loc },
               severity: 'high',
               title: `Percentage mismatch (${summary})`,
               location: loc,
@@ -519,6 +537,8 @@
             const summary = withDur.map(l => `${l.toUpperCase()}: ${durByLang[l].map(d => d.raw).join(', ')}`).join(' vs. ');
             add({
               code: 'duration_unit_mismatch',
+              tKey: 'duration_mismatch',
+              params: { summary, loc },
               severity: 'high',
               title: `Duration / time-unit mismatch (${summary})`,
               location: loc,
@@ -534,6 +554,8 @@
           if (hasWork.length > 0 && hasPlainDay.length > 0) {
             add({
               code: 'working_vs_calendar_days',
+              tKey: 'working_vs_calendar',
+              params: { workLangs: hasWork.map(x => x.toUpperCase()).join('/'), plainLangs: hasPlainDay.map(x => x.toUpperCase()).join('/') },
               severity: 'high',
               title: `Working days vs. calendar days (${hasWork.map(x => x.toUpperCase()).join('/')} vs. ${hasPlainDay.map(x => x.toUpperCase()).join('/')})`,
               location: loc,
@@ -551,6 +573,8 @@
           const summary = withMm.map(l => `${l.toUpperCase()}: ${mmByLang[l]}`).join(' vs. ');
           add({
             code: 'minmax_boundary_flip',
+            tKey: 'minmax_flip',
+            params: { summary, loc },
             severity: 'high',
             title: `Min vs. Max inversion (${summary})`,
             location: loc,
@@ -571,6 +595,8 @@
             if (gtLangs.length > 0 && geLangs.length > 0) {
               add({
                 code: 'minmax_boundary_flip',
+                tKey: 'strict_boundary',
+                params: { num, gtLangs: gtLangs.map(x => x.toUpperCase()).join('/'), geLangs: geLangs.map(x => x.toUpperCase()).join('/') },
                 severity: 'medium',
                 title: `Strict (>${num}) vs. inclusive (≥${num}) boundary flip`,
                 location: loc,
@@ -590,6 +616,8 @@
           const summary = withMod.map(l => `${l.toUpperCase()}: ${modByLang[l]}`).join(' vs. ');
           add({
             code: 'modal_logic_flip',
+            tKey: 'modal_flip',
+            params: { summary, loc },
             severity: 'high',
             title: `Deontic modal flip (${summary})`,
             location: loc,
@@ -606,6 +634,8 @@
           const summary = withAo.map(l => `${l.toUpperCase()}: ${aoByLang[l]}`).join(' vs. ');
           add({
             code: 'modal_logic_flip',
+            tKey: 'and_or_flip',
+            params: { summary, loc },
             severity: 'high',
             title: `Cumulative (AND) vs. alternative (OR) flip (${summary})`,
             location: loc,
@@ -622,6 +652,8 @@
           const summary = withGn.map(l => `${l.toUpperCase()}: ${gnByLang[l]}`).join(' vs. ');
           add({
             code: 'gross_net_incl_excl',
+            tKey: 'gross_net',
+            params: { summary, loc },
             severity: 'high',
             title: `Gross vs. Net swap (${summary})`,
             location: loc,
@@ -638,6 +670,8 @@
           const summary = withIe.map(l => `${l.toUpperCase()}: ${ieByLang[l]}`).join(' vs. ');
           add({
             code: 'gross_net_incl_excl',
+            tKey: 'incl_excl',
+            params: { summary, loc },
             severity: 'medium',
             title: `Inclusive vs. Exclusive flip (${summary})`,
             location: loc,

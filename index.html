@@ -109,9 +109,11 @@
 
   <script src="repealed_sr.js"></script>
   <script src="engine.js"></script>
+  <script src="i18n.js"></script>
   <script>
     (function () {
       const V = window.SwissLawVerifier;
+      const L10N = window.SwissLawI18n;
       const I18N = {
         en: {
           title: 'Swiss Law Verifier',
@@ -289,6 +291,8 @@
           return;
         }
         els.list.innerHTML = shown.map(f => {
+          const lf = L10N.formatFinding(f, uiLang);
+          const leanLabel = { en: 'Lean 4 theorem snippet', de: 'Lean-4-Theorem anzeigen', fr: 'Extrait de théorème Lean 4', it: 'Mostra teorema Lean 4' }[uiLang];
           const snipHtml = Object.entries(f.snippets || {}).map(([lang, txt]) =>
             `<div class="snippet"><div class="snippet-lang">${lang.toUpperCase()}</div><div>${esc(txt)}</div></div>`
           ).join('');
@@ -296,8 +300,8 @@
             <article class="finding sev-${esc(f.severity)}">
               <div class="finding-head">
                 <div class="finding-title">
-                  <span class="badge badge-${esc(f.severity)}">${esc(f.severity)}</span>
-                  <span>${esc(f.title)}</span>
+                  <span class="badge badge-${esc(f.severity)}">${esc(lf.severityLabel)}</span>
+                  <span>${esc(lf.title)}</span>
                 </div>
                 <div>
                   <span class="badge badge-code">${esc(f.id)}</span>
@@ -305,9 +309,9 @@
                   <span class="badge badge-code">${esc(f.code)}</span>
                 </div>
               </div>
-              <p class="finding-exp">${esc(f.explanation)}</p>
+              <p class="finding-exp">${esc(lf.explanation)}</p>
               <div class="snippets">${snipHtml}</div>
-              ${f.lean ? `<details class="lean-box"><summary>Lean 4 theorem snippet</summary><pre>${esc(f.lean)}</pre></details>` : ''}
+              ${f.lean ? `<details class="lean-box"><summary>${leanLabel}</summary><pre>${esc(f.lean)}</pre></details>` : ''}
             </article>
           `;
         }).join('');
@@ -363,7 +367,7 @@
 
       document.getElementById('btn-export-md').addEventListener('click', () => {
         if (!lastResult) return;
-        downloadFile('swiss-law-verifier-report.md', V.toMarkdown(lastResult), 'text/markdown;charset=utf-8');
+        downloadFile('swiss-law-verifier-report.md', L10N.formatMarkdown(lastResult, uiLang), 'text/markdown;charset=utf-8');
       });
       document.getElementById('btn-export-json').addEventListener('click', () => {
         if (!lastResult) return;
