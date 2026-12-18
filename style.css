@@ -203,6 +203,13 @@ select, .btn {
   border-color: var(--text);
 }
 
+.panes-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .panes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -210,7 +217,14 @@ select, .btn {
   margin-bottom: 18px;
 }
 @media (max-width: 980px) {
-  .panes { grid-template-columns: 1fr; }
+  .panes-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.panes { grid-template-columns: 1fr; }
 }
 
 .pane {
